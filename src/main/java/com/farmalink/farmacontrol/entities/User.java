@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "tb_user")
 @Getter
@@ -16,7 +18,7 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @Setter
     @Column(nullable = false)
@@ -36,7 +38,7 @@ public class User {
 
     @Setter
     @Column(nullable = false)
-    private boolean active;
+    private boolean active = true;
 
     public User(String name, String login, Profile profile, String passwordHash) {
         this.name = name;
