@@ -92,4 +92,13 @@ public class AuthServiceTest {
         verify(userRepository, never()).findByLogin(any());
     }
 
+    @Test
+    void loginWithEmptyPasswordRequestsPassword() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> authService.login(new LoginDTO("gestor", "")));
+
+        assertEquals("Insert password", ex.getMessage());
+        verify(userRepository, never()).findByLogin(any());
+    }
+
 }
