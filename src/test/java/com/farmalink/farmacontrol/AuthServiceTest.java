@@ -19,7 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
@@ -83,5 +83,13 @@ public class AuthServiceTest {
         assertEquals("Invalid login or password.", ex.getMessage());
     }
 
+    @Test
+    void loginWithEmptyLoginRequestsLogin() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> authService.login(new LoginDTO("", "123456")));
+
+        assertEquals("Insert login", ex.getMessage());
+        verify(userRepository, never()).findByLogin(any());
+    }
 
 }
