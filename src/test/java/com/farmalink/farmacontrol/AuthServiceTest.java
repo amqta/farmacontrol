@@ -6,6 +6,7 @@ import com.farmalink.farmacontrol.entities.User;
 import com.farmalink.farmacontrol.entities.enums.Profile;
 import com.farmalink.farmacontrol.repositories.UserRepository;
 import com.farmalink.farmacontrol.services.AuthService;
+import com.farmalink.farmacontrol.services.exceptions.InvalidCredentialsException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -71,4 +73,15 @@ public class AuthServiceTest {
         assertEquals("gestor", result.login());
         assertEquals(Profile.MANAGER, result.profile());
     }
+
+    @Test
+    void loginWithUnregisteredUserDeniesAccess() {
+        when(userRepository.findByLogin("estrangeiro")).thenReturn(Optional.empty());
+
+        InvalidCredentialsException ex = assertThrows(InvalidCredentialsException.class, () -> authService.login(new LoginDTO("estrangeiro", "123456")));
+
+        assertEquals("Invalid login or password.", ex.getMessage());
+    }
+
+
 }
