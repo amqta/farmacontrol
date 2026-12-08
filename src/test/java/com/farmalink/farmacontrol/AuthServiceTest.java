@@ -101,4 +101,16 @@ public class AuthServiceTest {
         verify(userRepository, never()).findByLogin(any());
     }
 
+    @Test
+    void loginWithWrongPasswordDeniesAccess() {
+        User user = new User("Gestor Teste", "gestor", Profile.MANAGER,
+                passwordEncoder.encode("123456"));
+        when(userRepository.findByLogin("gestor")).thenReturn(Optional.of(user));
+
+        InvalidCredentialsException ex = assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(new LoginDTO("gestor", "senha_errada")));
+
+        assertEquals("Invalid login or password.", ex.getMessage());
+    }
+
 }
